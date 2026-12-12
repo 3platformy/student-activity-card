@@ -70,8 +70,7 @@ textarea{resize:vertical;min-height:96px}
 <p class="intro">عبّئ البيانات ثم نزّل البطاقة بصيغة PDF. لا تُحفظ البيانات، وتُمسح عند إغلاق الصفحة.</p>
 
 <fieldset><legend>المدرسة</legend><div class="grid">
-<div class="h"><label for="school">اسم المدرسة</label><input id="school" maxlength="80"></div>
-<div class="h"><label for="ministry">الرقم الوزاري</label><input id="ministry" inputmode="numeric" maxlength="20"></div>
+<div class="f"><label for="school">اسم المدرسة</label><input id="school" maxlength="80"></div>
 </div></fieldset>
 
 <fieldset><legend>البرنامج</legend><div class="grid">
@@ -96,13 +95,9 @@ textarea{resize:vertical;min-height:96px}
 <label><input type="checkbox" id="ic0">بنك الإثراءات</label><label><input type="checkbox" id="ic1">التطوير الذاتي</label>
 <label><input type="checkbox" id="ic2">قيمنا الغالية</label><label><input type="checkbox" id="ic3">نادي القراءة</label></div></div>
 <div class="f"><label for="notes">ملاحظات</label><textarea id="notes" maxlength="500" rows="3"></textarea></div>
+<p class="hint f">الرقم الوزاري واسما رائد النشاط ومدير المدرسة مكتوبة في البطاقة تلقائيًا. التوقيع والختم يُضافان يدويًا بعد الطباعة.</p>
 </div></fieldset>
 
-<fieldset><legend>أسماء الاعتماد</legend><div class="grid">
-<div class="h"><label for="leader">رائد/ة النشاط</label><input id="leader" maxlength="60"></div>
-<div class="h"><label for="principal">مدير المدرسة</label><input id="principal" maxlength="60"></div>
-<p class="hint f">التوقيع والختم يُضافان يدويًا بعد الطباعة.</p>
-</div></fieldset>
 </form>
 
 <style>
@@ -174,15 +169,15 @@ function paint(cv,scale){
  const rows=[
   {h:30,cells:[{w:TW,title:'بطاقة تنفيذ برنامج نشاط طلابي'}]},
   {h:24,cells:[{w:half,l:'اسم المدرسة:'},{w:TW-half,v:val('school')}]},
-  {h:24,cells:[{w:half,l:'الرقم الوزاري:'},{w:TW-half,v:val('ministry')}]},
+  {h:24,cells:[{w:half,l:'الرقم الوزاري:'},{w:TW-half,v:'32195'}]},
   row('اسم البرنامج','program'),row('المجال','field',1),row('عدد حصص البرنامج','periods'),row('الفصل الدراسي','term',1),
   when('بداية التنفيذ','s'),when('نهاية التنفيذ','e',1),
   row('الصف','grade'),row('المعلم/ة المنفذ/ة','teacher',1),row('عدد الطلبة المشاركين','students'),row('عدد الطلبة المشاركين من ذوي الإعاقة','disabled',1),
   {h:78,cells:[{w:A,l:'عدد أولياء الأمور المشاركين في البرنامج'},{w:50,v:val('parents'),mid:1},{w:138,l:'عند تنفيذ المشاركة عبر منصة مدرستي ماهي أيقونة التنفيذ:'},{w:R-188,checks:['بنك الإثراءات','التطوير الذاتي','قيمنا الغالية','نادي القراءة']}]},
   {h:26,fill:1,cells:[{w:A,l:'عدد الشراكات المجتمعية'},{w:50,v:val('partners'),mid:1},{w:138,l:'أسماء الشراكات المجتمعية'},{w:R-188,v:val('pnames'),flex:1}]},
   {h:54,cells:[{w:A,l:'ملاحظات'},{w:R,v:val('notes'),flex:1}]},
-  {h:80,cells:[{w:TW/2,sign:['المعلم/ة المنفذ/ة',val('teacher')]},{w:TW/2,sign:['رائد/ة النشاط',val('leader')]}]},
-  {h:70,cells:[{w:TW,boss:val('principal')}]}];
+  {h:80,cells:[{w:TW/2,sign:['المعلم/ة المنفذ/ة',val('teacher')]},{w:TW/2,sign:['رائد/ة النشاط','أحمد الشهري']}]},
+  {h:70,cells:[{w:TW,boss:'محمد الحارثي'}]}];
  const P=6,LH=1.5;let vs=12.5,flat=false;
  // shrink entered text only when long answers would push the card off the page
  for(;;vs-=.5){let sum=0;

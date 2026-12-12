@@ -69,9 +69,6 @@ textarea{resize:vertical;min-height:96px}
 <h1>بطاقة تنفيذ برنامج نشاط طلابي</h1>
 <p class="intro">عبّئ البيانات ثم نزّل البطاقة بصيغة PDF. لا تُحفظ البيانات، وتُمسح عند إغلاق الصفحة.</p>
 
-<fieldset><legend>المدرسة</legend><div class="grid">
-<div class="f"><label for="school">اسم المدرسة</label><input id="school" maxlength="80"></div>
-</div></fieldset>
 
 <fieldset><legend>البرنامج</legend><div class="grid">
 <div class="f"><label for="program">اسم البرنامج</label><input id="program" maxlength="120"></div>
@@ -95,7 +92,7 @@ textarea{resize:vertical;min-height:96px}
 <label><input type="checkbox" id="ic0">بنك الإثراءات</label><label><input type="checkbox" id="ic1">التطوير الذاتي</label>
 <label><input type="checkbox" id="ic2">قيمنا الغالية</label><label><input type="checkbox" id="ic3">نادي القراءة</label></div></div>
 <div class="f"><label for="notes">ملاحظات</label><textarea id="notes" maxlength="500" rows="3"></textarea></div>
-<p class="hint f">الرقم الوزاري واسما رائد النشاط ومدير المدرسة مكتوبة في البطاقة تلقائيًا. التوقيع والختم يُضافان يدويًا بعد الطباعة.</p>
+<p class="hint f">اسم المدرسة والرقم الوزاري واسما رائد النشاط ومدير المدرسة مكتوبة في البطاقة تلقائيًا. التوقيع والختم يُضافان يدويًا بعد الطباعة.</p>
 </div></fieldset>
 
 </form>
@@ -168,7 +165,7 @@ function paint(cv,scale){
  const when=(label,p,fill)=>{const d=val(p+'d'),m=val(p+'m');return{h:24,fill,cells:[{w:A,l:label},{w:94,l:'اليوم:',v:val(p+'day'),inl:1},{w:104,l:'الأسبوع:',v:val(p+'week'),inl:1},{w:R-198,l:'التاريخ:',date:[d,m]}]}};
  const rows=[
   {h:30,cells:[{w:TW,title:'بطاقة تنفيذ برنامج نشاط طلابي'}]},
-  {h:24,cells:[{w:half,l:'اسم المدرسة:'},{w:TW-half,v:val('school')}]},
+  {h:24,cells:[{w:half,l:'اسم المدرسة:'},{w:TW-half,v:'سليمان بن عبدالملك الابتدائية'}]},
   {h:24,cells:[{w:half,l:'الرقم الوزاري:'},{w:TW-half,v:'32195'}]},
   row('اسم البرنامج','program'),row('المجال','field',1),row('عدد حصص البرنامج','periods'),row('الفصل الدراسي','term',1),
   when('بداية التنفيذ','s'),when('نهاية التنفيذ','e',1),

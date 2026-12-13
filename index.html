@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بطاقة تنفيذ برنامج نشاط طلابي</title>
-<meta name="description" content="عبّئ بيانات بطاقة تنفيذ برنامج نشاط طلابي ونزّلها ملف PDF جاهزًا للطباعة.">
+<title>نماذج النشاط الطلابي</title>
+<meta name="description" content="عبّئ بطاقة تنفيذ برنامج أو بطاقة تنفيذ مسابقة نشاط طلابي ونزّلها ملف PDF جاهزًا للطباعة.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://3platformy.github.io/student-activity-card/">
-<meta property="og:title" content="بطاقة تنفيذ برنامج نشاط طلابي">
-<meta property="og:description" content="عبّئ البيانات ونزّل البطاقة ملف PDF جاهزًا للطباعة.">
+<meta property="og:title" content="نماذج النشاط الطلابي">
+<meta property="og:description" content="بطاقة تنفيذ برنامج وبطاقة تنفيذ مسابقة: عبّئ البيانات ونزّلها ملف PDF جاهزًا للطباعة.">
 <meta property="og:image" content="https://3platformy.github.io/student-activity-card/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -64,17 +64,40 @@ textarea{resize:vertical;min-height:96px}
 .checks input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--go)}
 .hint{font-size:14px;color:var(--soft);margin:4px 0 0}
 </style>
-<main>
+<style>
+.pick{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:40px max(5vw,16px);background:#003b46;color:#fff}
+.pick>div{max-width:880px;width:100%;margin-inline:auto}
+.pick h1{font-size:clamp(28px,4.4vw,46px);margin:0 0 8px;line-height:1.3}
+.pick p{margin:0 0 30px;color:#bfe3ea;font-size:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.cards a{display:block;padding:26px 24px;border-radius:12px;background:#fff;color:#0b2a31;text-decoration:none;border:3px solid transparent;transition:transform .15s}
+.cards a:hover,.cards a:focus-visible{border-color:#4fc98b;transform:translateY(-3px);outline:0}
+.cards b{display:block;font-size:24px;line-height:1.4;margin-bottom:6px}
+.cards span{color:#47656c;font-size:16px}
+.cards i{display:inline-block;margin-top:16px;font-style:normal;font-weight:700;background:#00703f;color:#fff;padding:8px 18px;border-radius:6px}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:6px;color:var(--go);font-weight:700;text-decoration:none}
+[hidden]{display:none!important}
+</style>
+<section class="pick" id="pick"><div>
+<h1>نماذج النشاط الطلابي</h1>
+<p>مدرسة سليمان بن عبدالملك الابتدائية · اختر البطاقة التي تريد تعبئتها</p>
+<div class="cards">
+<a href="#program"><b>بطاقة تنفيذ برنامج نشاط طلابي</b><span>للبرامج: اسم البرنامج، الحصص، المشاركون، أيقونة منصة مدرستي</span><br><i>تعبئة البطاقة</i></a>
+<a href="#contest"><b>بطاقة تنفيذ مسابقة نشاط طلابي</b><span>للمسابقات: المنسقة، المتأهلون، الفائزون، الجوائز، نواتج المسابقة</span><br><i>تعبئة البطاقة</i></a>
+</div></div></section>
+<main id="app" hidden>
 <form class="form" id="form" autocomplete="off">
-<h1>بطاقة تنفيذ برنامج نشاط طلابي</h1>
+<a class="back" href="#">→ اختيار نموذج آخر</a>
+<h1 id="ttl">بطاقة تنفيذ برنامج نشاط طلابي</h1>
 <p class="intro">عبّئ البيانات ثم نزّل البطاقة بصيغة PDF. لا تُحفظ البيانات، وتُمسح عند إغلاق الصفحة.</p>
 
 
-<fieldset><legend>البرنامج</legend><div class="grid">
-<div class="f"><label for="program">اسم البرنامج</label><input id="program" maxlength="120"></div>
+<fieldset><legend data-p="البرنامج" data-c="المسابقة">البرنامج</legend><div class="grid">
+<div class="f" data-only="p"><label for="program">اسم البرنامج</label><input id="program" maxlength="120"></div>
+<div class="f" data-only="c"><label for="coord">اسم المنسقة</label><input id="coord" maxlength="80"></div>
 <div class="h"><label for="field">المجال</label><input id="field" maxlength="80"></div>
 <div class="h"><label for="grade">الصف</label><input id="grade" maxlength="80"></div>
-<div class="h"><label for="periods">عدد حصص البرنامج</label><input id="periods" inputmode="numeric" maxlength="12"></div>
+<div class="h"><label for="periods" data-p="عدد حصص البرنامج" data-c="عدد الحصص للإعداد والتأهيل">عدد حصص البرنامج</label><input id="periods" inputmode="numeric" maxlength="12"></div>
 <div class="h"><label for="term">الفصل الدراسي</label><select id="term"><option value="">اختر</option><option>الأول</option><option>الثاني</option></select></div>
 <div class="f"><label for="teacher">المعلم/ة المنفذ/ة</label><input id="teacher" maxlength="80"><p class="hint">يظهر الاسم في خانة المنفذ وفي خانة التوقيع.</p></div>
 </div></fieldset>
@@ -84,13 +107,17 @@ textarea{resize:vertical;min-height:96px}
 
 <fieldset><legend>المشاركون والشراكات</legend><div class="grid">
 <div class="h"><label for="students">عدد الطلبة المشاركين</label><input id="students" inputmode="numeric" maxlength="12"></div>
+<div class="h" data-only="c"><label for="winners">عدد الفائزين</label><input id="winners" inputmode="numeric" maxlength="12"></div>
+<div class="h" data-only="c"><label for="qualified">عدد المتأهلين للمرحلة المقبلة</label><input id="qualified" inputmode="numeric" maxlength="12"></div>
+<div class="h" data-only="c"><label for="prizes">عدد الجوائز</label><input id="prizes" inputmode="numeric" maxlength="12"></div>
 <div class="h"><label for="disabled">عدد المشاركين من ذوي الإعاقة</label><input id="disabled" inputmode="numeric" maxlength="12"></div>
 <div class="h"><label for="parents">عدد أولياء الأمور المشاركين</label><input id="parents" inputmode="numeric" maxlength="6"></div>
 <div class="h"><label for="partners">عدد الشراكات المجتمعية</label><input id="partners" inputmode="numeric" maxlength="6"></div>
 <div class="f"><label for="pnames">أسماء الشراكات المجتمعية</label><input id="pnames" maxlength="160"></div>
-<div class="f" role="group" aria-labelledby="il"><span class="lab" id="il">أيقونة التنفيذ عند المشاركة عبر منصة مدرستي</span><div class="checks">
+<div class="f" data-only="p" role="group" aria-labelledby="il"><span class="lab" id="il">أيقونة التنفيذ عند المشاركة عبر منصة مدرستي</span><div class="checks">
 <label><input type="checkbox" id="ic0">بنك الإثراءات</label><label><input type="checkbox" id="ic1">التطوير الذاتي</label>
 <label><input type="checkbox" id="ic2">قيمنا الغالية</label><label><input type="checkbox" id="ic3">نادي القراءة</label></div></div>
+<div class="f" data-only="c"><label for="outcomes">نواتج المسابقة</label><textarea id="outcomes" maxlength="400" rows="3"></textarea></div>
 <div class="f"><label for="notes">ملاحظات</label><textarea id="notes" maxlength="500" rows="3"></textarea></div>
 <p class="hint f">اسم المدرسة والرقم الوزاري واسما رائد النشاط ومدير المدرسة مكتوبة في البطاقة تلقائيًا. التوقيع والختم يُضافان يدويًا بعد الطباعة.</p>
 </div></fieldset>
@@ -135,6 +162,26 @@ const IMG={};
 const W=595.28,H=841.89,L=29,TW=537.28,TOP=94,BOTTOM=792,PETROL='#003b46';
 const val=id=>$(id).value.trim();
 
+let MODE='p';
+const CARD={p:'بطاقة تنفيذ برنامج نشاط طلابي',c:'بطاقة تنفيذ مسابقة نشاط طلابي'};
+function CONTEST(row,when,A,R,half){
+ const pair=(l1,a,l2,b,fill)=>({h:26,fill,cells:[{w:A,l:l1},{w:60,v:val(a),mid:1},{w:150,l:l2},{w:R-210,v:val(b),mid:1}]});
+ return[
+  {h:30,cells:[{w:TW,title:CARD.c}]},
+  {h:24,cells:[{w:half,l:'اسم المدرسة:'},{w:TW-half,v:'سليمان بن عبدالملك الابتدائية'}]},
+  {h:24,cells:[{w:half,l:'الرقم الوزاري:'},{w:TW-half,v:'32195'}]},
+  row('اسم المنسقة','coord'),row('المجال','field',1),row('عدد الحصص للإعداد والتأهيل للمسابقة','periods'),row('الفصل الدراسي','term',1),
+  when('بداية التنفيذ','s'),when('نهاية التنفيذ','e',1),
+  row('الصف','grade'),row('المعلم/ة المنفذ/ة','teacher',1),
+  pair('عدد الطلبة المشاركين في المسابقة','students','عدد الفائزين','winners'),
+  pair('عدد الطلبة المتأهلين للمرحلة المقبلة','qualified','عدد الجوائز','prizes',1),
+  pair('عدد أولياء الأمور المشاركين في المسابقة','parents','عدد الطلبة المشاركين من ذوي الإعاقة','disabled'),
+  {h:26,fill:1,cells:[{w:A,l:'عدد الشراكات المجتمعية'},{w:60,v:val('partners'),mid:1},{w:150,l:'أسماء الشراكات المجتمعية'},{w:R-210,v:val('pnames'),flex:1}]},
+  {h:46,cells:[{w:A,l:'نواتج المسابقة'},{w:R,v:val('outcomes'),flex:1}]},
+  {h:46,fill:1,cells:[{w:A,l:'ملاحظات'},{w:R,v:val('notes'),flex:1}]},
+  {h:80,cells:[{w:TW/2,sign:['المعلم/ة المنفذ/ة',val('teacher')]},{w:TW/2,sign:['رائد/ة النشاط','أحمد الشهري']}]},
+  {h:70,cells:[{w:TW,boss:'محمد الحارثي'}]}]
+}
 function paint(cv,scale){
  cv.width=Math.round(W*scale);cv.height=Math.round(H*scale);
  const c=cv.getContext('2d');c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
@@ -163,7 +210,7 @@ function paint(cv,scale){
  const A=188.6,R=TW-A,half=273;
  const row=(label,id,fill)=>({h:24,fill,cells:[{w:A,l:label},{w:R,v:val(id)}]});
  const when=(label,p,fill)=>{const d=val(p+'d'),m=val(p+'m');return{h:24,fill,cells:[{w:A,l:label},{w:94,l:'اليوم:',v:val(p+'day'),inl:1},{w:104,l:'الأسبوع:',v:val(p+'week'),inl:1},{w:R-198,l:'التاريخ:',date:[d,m]}]}};
- const rows=[
+ const rows=MODE==='c'?CONTEST(row,when,A,R,half):[
   {h:30,cells:[{w:TW,title:'بطاقة تنفيذ برنامج نشاط طلابي'}]},
   {h:24,cells:[{w:half,l:'اسم المدرسة:'},{w:TW-half,v:'سليمان بن عبدالملك الابتدائية'}]},
   {h:24,cells:[{w:half,l:'الرقم الوزاري:'},{w:TW-half,v:'32195'}]},
@@ -219,7 +266,7 @@ function paint(cv,scale){
 function makePdf(){
  const cv=document.createElement('canvas');cv.dir='rtl';paint(cv,300/72);
  const bin=atob(cv.toDataURL('image/jpeg',.93).split(',')[1]),w=cv.width,h=cv.height;cv.width=cv.height=1;
- const title='FEFF'+[...'بطاقة تنفيذ برنامج نشاط طلابي'].map(ch=>ch.charCodeAt(0).toString(16).padStart(4,'0')).join('');
+ const title='FEFF'+[...CARD[MODE]].map(ch=>ch.charCodeAt(0).toString(16).padStart(4,'0')).join('');
  const cont=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
  const objs=['<</Type/Catalog/Pages 2 0 R/Lang(ar)/ViewerPreferences<</Direction/R2L/DisplayDocTitle true>>>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',
   `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>`,
@@ -234,6 +281,13 @@ function makePdf(){
 }
 
 let ready=false,queued=false,saver;
+function route(){const h=location.hash.slice(1),m=h==='contest'?'c':h==='program'?'p':'';
+ $('pick').hidden=!!m;$('app').hidden=!m;if(!m){document.title='نماذج النشاط الطلابي';return}
+ MODE=m;document.title=CARD[m];$('ttl').textContent=CARD[m];
+ for(const e of document.querySelectorAll('[data-only]'))e.hidden=e.dataset.only!==m;
+ for(const e of document.querySelectorAll('[data-c]'))e.textContent=e.dataset[m];
+ window.scrollTo(0,0);draw()}
+addEventListener('hashchange',route);
 const hosted=()=>!!(window.claude&&window.claude.use);
 const getSaver=()=>saver||(saver=window.claude.use('downloads').catch(()=>null));
 if(hosted())getSaver();
@@ -253,7 +307,7 @@ $('get').onclick=async()=>{
  if(!ready)return;
  const b=$('get');b.disabled=true;say('');
  try{
-  const name=('بطاقة تنفيذ '+(val('program')||'برنامج نشاط طلابي')).replace(/[\\/:*?"<>|#%&\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+'.pdf';
+  const name=(MODE==='c'?CARD.c+(val('field')?' - '+val('field'):''):'بطاقة تنفيذ '+(val('program')||'برنامج نشاط طلابي')).replace(/[\\/:*?"<>|#%&\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+'.pdf';
   const blob=makePdf();
   if(hosted()){
    const d=await Promise.race([getSaver(),new Promise(r=>setTimeout(r,8000,null))]);
@@ -272,7 +326,7 @@ $('get').onclick=async()=>{
 
 const load=Object.entries(SRC).map(([k,s])=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{IMG[k]=i;ok()};i.onerror=no;i.src=s}));
 const fonts=['400 12px Sheet','700 12px Sheet','400 12px Cairo','700 12px Cairo'].map(f=>document.fonts.load(f,'اب1a').catch(()=>0));
-Promise.all([...load,...fonts]).then(()=>{ready=true;draw()}).catch(()=>say('تعذّر تحميل البطاقة. حدّث الصفحة.',true));
+route();Promise.all([...load,...fonts]).then(()=>{ready=true;draw()}).catch(()=>say('تعذّر تحميل البطاقة. حدّث الصفحة.',true));
 }
 </script>
 </body>

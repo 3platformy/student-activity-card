@@ -122,6 +122,25 @@ textarea{resize:vertical;min-height:96px}
 <p class="hint f">اسم المدرسة والرقم الوزاري واسما رائد النشاط ومدير المدرسة مكتوبة في البطاقة تلقائيًا. التوقيع والختم يُضافان يدويًا بعد الطباعة.</p>
 </div></fieldset>
 
+<style>
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ph{position:relative;aspect-ratio:4/3;border:2px dashed var(--line);border-radius:8px;background:var(--tint);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:0;cursor:pointer;font-size:15px;text-align:center;padding:6px}
+.ph label b{font-size:30px;line-height:1;color:var(--go)}
+.ph input{position:absolute;width:1px;height:1px;opacity:0;min-height:0}
+.ph:focus-within{outline:3px solid var(--go);outline-offset:2px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph.has{border-style:solid}
+.ph.has label{display:none}
+.ph button{position:absolute;top:6px;inset-inline-start:6px;min-height:36px;padding:2px 12px;font-size:14px;background:#fff;color:#a32020;border-color:#a32020;z-index:1}
+.ph:not(.has) button{display:none}
+@media(max-width:480px){.ph label{font-size:13px}.ph button{min-height:32px;padding:0 8px;font-size:13px}}
+</style>
+<fieldset><legend>صور التنفيذ</legend>
+<p class="hint" style="margin:-4px 0 12px">حتى ثلاث صور، تظهر في صفحة ثانية من ملف الـPDF.</p>
+<div class="photos" id="photos"></div>
+</fieldset>
+
 </form>
 
 <style>
@@ -145,6 +164,7 @@ main{grid-template-columns:minmax(0,1fr)}
 <div class="bar"><button type="button" id="get">تنزيل PDF</button><button type="button" id="clear">مسح</button></div>
 <p id="msg" role="status"></p>
 <canvas id="sheet" dir="rtl" role="img" aria-label="معاينة البطاقة كما ستظهر في ملف PDF"></canvas>
+<canvas id="sheet2" dir="rtl" role="img" aria-label="معاينة صفحة الصور" hidden style="margin-top:16px"></canvas>
 </div></section>
 </main>
 <script>
@@ -182,7 +202,8 @@ function CONTEST(row,when,A,R,half){
   {h:80,cells:[{w:TW/2,sign:['المعلم/ة المنفذ/ة',val('teacher')]},{w:TW/2,sign:['رائد/ة النشاط','أحمد الشهري']}]},
   {h:70,cells:[{w:TW,boss:'محمد الحارثي'}]}]
 }
-function paint(cv,scale){
+const PH=[null,null,null];
+function paint(cv,scale,page){
  cv.width=Math.round(W*scale);cv.height=Math.round(H*scale);
  const c=cv.getContext('2d');c.setTransform(cv.width/W,0,0,cv.height/H,0,0);
  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.direction='rtl';c.textBaseline='alphabetic';c.imageSmoothingQuality='high';
@@ -206,6 +227,16 @@ function paint(cv,scale){
  [['b',18.8,16],['d',40,16.2],['a',62.5,16],['c',82.3,21.7]].forEach(([k,x,s])=>c.drawImage(IMG[k],x,H-13.2-s/2,s,s));
  c.direction='ltr';text('@MOE_JDH',113,H-9,12,false,'left','#fff','Cairo');c.direction='rtl';
  text('الإدارة العامة للتعليم بمحافظة جدة',W/2+50,H-9,11,true,'center','#fff','Cairo');
+ if(page===2){
+  const list=PH.filter(Boolean),gap=12;let y=TOP;
+  c.lineWidth=.75;c.strokeStyle=PETROL;c.strokeRect(L,y,TW,30);
+  text(MODE==='c'?'صور تنفيذ المسابقة':'صور تنفيذ البرنامج',W/2,y+20,16,true,'center');
+  y+=30+gap;const bh=(BOTTOM-y-(list.length-1)*gap)/list.length;
+  for(const im of list){
+   c.fillStyle='#f4f9fa';c.fillRect(L,y,TW,bh);
+   const k=Math.min((TW-8)/im.width,(bh-8)/im.height),w=im.width*k,h=im.height*k;
+   c.drawImage(im,L+(TW-w)/2,y+(bh-h)/2,w,h);c.strokeRect(L,y,TW,bh);y+=bh+gap}
+  return{}}
 
  const A=188.6,R=TW-A,half=273;
  const row=(label,id,fill)=>({h:24,fill,cells:[{w:A,l:label},{w:R,v:val(id)}]});
@@ -264,20 +295,21 @@ function paint(cv,scale){
 
 // one-page A4 PDF holding the sheet at 300 dpi
 function makePdf(){
- const cv=document.createElement('canvas');cv.dir='rtl';paint(cv,300/72);
- const bin=atob(cv.toDataURL('image/jpeg',.93).split(',')[1]),w=cv.width,h=cv.height;cv.width=cv.height=1;
+ const pages=PH.some(Boolean)?[1,2]:[1],objs=['<</Type/Catalog/Pages 2 0 R/Lang(ar)/ViewerPreferences<</Direction/R2L/DisplayDocTitle true>>>>',''];
  const title='FEFF'+[...CARD[MODE]].map(ch=>ch.charCodeAt(0).toString(16).padStart(4,'0')).join('');
- const cont=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
- const objs=['<</Type/Catalog/Pages 2 0 R/Lang(ar)/ViewerPreferences<</Direction/R2L/DisplayDocTitle true>>>>','<</Type/Pages/Kids[3 0 R]/Count 1>>',
-  `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>`,
-  `<</Length ${cont.length}>>\nstream\n${cont}\nendstream`,
-  `<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bin.length}>>\nstream\n${bin}\nendstream`,`<</Title<${title}>>>`];
- let s='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const at=[];
- objs.forEach((o,i)=>{at.push(s.length);s+=`${i+1} 0 obj\n${o}\nendobj\n`});
- const x=s.length;
- s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${at.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${objs.length+1}/Root 1 0 R/Info 6 0 R>>\nstartxref\n${x}\n%%EOF`;
- const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
- return new Blob([u],{type:'application/pdf'})
+ objs.push(`<</Title<${title}>>>`);const kids=[];
+ for(const pg of pages){
+  const cv=document.createElement('canvas');cv.dir='rtl';paint(cv,300/72,pg);
+  const bin=atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),w=cv.width,h=cv.height;cv.width=cv.height=1;
+  const n=objs.length+1,cont=`q ${W} 0 0 ${H} 0 0 cm /I Do Q`;kids.push(`${n} 0 R`);
+  objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`,
+   `<</Length ${cont.length}>>\nstream\n${cont}\nendstream`,
+   `<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${bin.length}>>\nstream\n${bin}\nendstream`)}
+ objs[1]=`<</Type/Pages/Kids[${kids.join(' ')}]/Count ${kids.length}>>`;
+ const parts=['%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'];let len=parts[0].length;const at=[];
+ objs.forEach((o,i)=>{at.push(len);const t=`${i+1} 0 obj\n${o}\nendobj\n`;parts.push(t);len+=t.length});
+ parts.push(`xref\n0 ${objs.length+1}\n0000000000 65535 f \n${at.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${objs.length+1}/Root 1 0 R/Info 3 0 R>>\nstartxref\n${len}\n%%EOF`);
+ return new Blob(parts.map(t=>{const u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u}),{type:'application/pdf'})
 }
 
 let ready=false,queued=false,saver;
@@ -291,15 +323,28 @@ addEventListener('hashchange',route);
 const hosted=()=>!!(window.claude&&window.claude.use);
 const getSaver=()=>saver||(saver=window.claude.use('downloads').catch(()=>null));
 if(hosted())getSaver();
-const draw=()=>{if(!ready||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint($('sheet'),2)})};
+const draw=()=>{if(!ready||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;paint($('sheet'),2);const has=PH.some(Boolean);$('sheet2').hidden=!has;if(has)paint($('sheet2'),2,2)})};
 const say=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('form').addEventListener('input',()=>{say('');draw()});
 
 let undo=null;
+$('photos').innerHTML=[0,1,2].map(i=>`<div class="ph" id="ph${i}"><label for="pf${i}"><b>+</b>إضافة صورة ${i+1}</label><input type="file" id="pf${i}" accept="image/*"><button type="button" data-i="${i}">حذف</button></div>`).join('');
+function setPhoto(i,cv){PH[i]=cv;const t=$('ph'+i),old=t.querySelector('img');if(old)old.remove();
+ t.classList.toggle('has',!!cv);if(cv){const im=new Image();im.alt='صورة '+(i+1);im.src=cv.thumb;t.prepend(im)}}
+function readPhoto(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement('canvas');
+  cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,cv.width,cv.height);
+  URL.revokeObjectURL(u);const t=document.createElement('canvas'),q=Math.min(1,400/Math.max(cv.width,cv.height));t.width=Math.round(cv.width*q);t.height=Math.round(cv.height*q);t.getContext('2d').drawImage(cv,0,0,t.width,t.height);cv.thumb=t.toDataURL('image/jpeg',.8);ok(cv)};
+ im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+for(const i of [0,1,2]){
+ $('pf'+i).addEventListener('change',async e=>{e.stopPropagation();const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{setPhoto(i,await readPhoto(f));say('')}catch(_){say('تعذّر قراءة الصورة. جرّب صورة بصيغة JPG أو PNG.',true)}
+  undo=null;$('clear').textContent='مسح';draw()});
+ $('ph'+i).querySelector('button').onclick=()=>{setPhoto(i,null);draw()}}
 $('clear').onclick=()=>{const els=[...$('form').elements].filter(e=>e.id);
- if(undo){els.forEach((e,i)=>{if(e.type==='checkbox')e.checked=undo[i];else e.value=undo[i]});undo=null;$('clear').textContent='مسح';say('')}
- else if(els.some(e=>e.type==='checkbox'?e.checked:e.value)){undo=els.map(e=>e.type==='checkbox'?e.checked:e.value);$('form').reset();$('clear').textContent='تراجع';say('مُسحت البيانات.')}
+ if(undo){els.forEach((e,i)=>{if(e.type==='checkbox')e.checked=undo[i];else if(e.type!=='file')e.value=undo[i]});undo.ph.forEach((p,i)=>setPhoto(i,p));undo=null;$('clear').textContent='مسح';say('')}
+ else if(els.some(e=>e.type==='checkbox'?e.checked:e.value)||PH.some(Boolean)){undo=els.map(e=>e.type==='checkbox'?e.checked:e.value);undo.ph=PH.slice();$('form').reset();PH.forEach((p,i)=>setPhoto(i,null));$('clear').textContent='تراجع';say('مُسحت البيانات.')}
  draw()};
 $('form').addEventListener('input',()=>{undo=null;$('clear').textContent='مسح'});
 

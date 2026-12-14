@@ -137,7 +137,7 @@ textarea{resize:vertical;min-height:96px}
 @media(max-width:480px){.ph label{font-size:13px}.ph button{min-height:32px;padding:0 8px;font-size:13px}}
 </style>
 <fieldset><legend>صور التنفيذ</legend>
-<p class="hint" style="margin:-4px 0 12px">حتى ثلاث صور، تظهر صغيرة داخل إطار البطاقة في أسفل الصفحة.</p>
+<p class="hint" style="margin:-4px 0 12px">حتى ثلاث صور، تظهر صغيرة في المساحة الفارغة أسفل البطاقة.</p>
 <div class="photos" id="photos"></div>
 </fieldset>
 
@@ -243,8 +243,7 @@ function paint(cv,scale,page){
   {h:80,cells:[{w:TW/2,sign:['المعلم/ة المنفذ/ة',val('teacher')]},{w:TW/2,sign:['رائد/ة النشاط','أحمد الشهري']}]},
   {h:70,cells:[{w:TW,boss:'محمد الحارثي'}]}];
  const pics=PH.filter(Boolean);
- if(pics.length){for(const r of rows){const k=r.cells[0];if(k.boss!==undefined)r.h=60;else if(k.sign)r.h=74;else if(k.flex)r.h=Math.min(r.h,36)}
-  rows.push({pics,h:60,cells:[]})}
+ if(pics.length)rows.push({pics,h:70,cells:[],gap:8});
  const P=6,LH=1.5;let vs=12.5,flat=false;
  // shrink entered text only when long answers would push the card off the page
  for(;;vs-=.5){let sum=0;
@@ -256,16 +255,20 @@ function paint(cv,scale,page){
     else if(k.v){font(k.vs);while(k.vs>9&&c.measureText(k.v).width>k.w-2*P){k.vs-=.5;font(k.vs)}}
     k.vl=k.v?wrap(flat?k.v.replace(/\n+/g,' - '):k.v,k.w-2*P,k.vs,false):[];
     r.H=Math.max(r.H,k.ls.length*12.5*LH+5,k.vl.length*k.vs*LH+5)}
-   sum+=r.H}
+   if(!r.pics)sum+=r.H}
   if(TOP+sum<=BOTTOM)break;if(vs<=8){if(flat)break;flat=true;vs=13}}
- const pr=rows.find(r=>r.pics);if(pr){const used=rows.reduce((a,r)=>a+r.H,0)-pr.H;pr.H=Math.max(pr.h,Math.min(175,BOTTOM-TOP-used-2))}
+ const pr=rows.find(r=>r.pics);if(pr){
+  const room=()=>BOTTOM-TOP-rows.reduce((a,r)=>a+(r.pics?0:r.H),0)-pr.gap;
+  // when the card is full, borrow space from the stamp and signature rows
+  for(const r of rows.slice().reverse()){const k=r.cells[0];if(!k)continue;const min=k.boss!==undefined?46:k.sign?72:0;if(!min)continue;
+   const need=64-room();if(need<=0)break;r.H=Math.max(min,r.H-need)}
+  pr.H=Math.max(40,room())}
  let y=TOP;c.lineWidth=.75;c.strokeStyle=PETROL;
  const fit=(s,x,yy,w,size)=>{font(size);while(size>6&&c.measureText(s).width>w){size-=.5;font(size)}text(s,x,yy,size,false)};
  const block=(ls,x,y0,h,size,bold,al)=>ls.forEach((s,i)=>text(s,x,y0+h/2+(i-(ls.length-1)/2)*size*LH+size*.32,size,bold,al));
  for(const r of rows){
-  if(r.pics){const n=r.pics.length,cw=(TW-A)/n;
-   c.strokeRect(L+TW-A,y,A,r.H);text('صور التنفيذ',L+TW-P,y+r.H/2+5,12.5,true);
-   r.pics.forEach((im,i)=>{const x1=L+TW-A-(i+1)*cw,k=Math.min((cw-8)/im.width,(r.H-8)/im.height),w=im.width*k,h=im.height*k;
+  if(r.pics){y+=r.gap;r.H-=0;const n=r.pics.length,cw=TW/n;
+   r.pics.forEach((im,i)=>{const x1=L+TW-(i+1)*cw,k=Math.min((cw-8)/im.width,(r.H-8)/im.height),w=im.width*k,h=im.height*k;
     c.drawImage(im,x1+(cw-w)/2,y+(r.H-h)/2,w,h);c.strokeRect(x1,y,cw,r.H)});
    y+=r.H;continue}
   if(r.fill){c.fillStyle='#ecf6f9';c.fillRect(L,y,TW,r.H)}
